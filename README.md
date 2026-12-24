@@ -1,4 +1,4 @@
-# Segredo
+# Senhas
 
 Cofre de senhas para **Zorin OS e Ubuntu**: senhas, notas, chaves, tokens e os
 códigos do autenticador (2FA), cifrados no seu PC com uma senha mestra.
@@ -13,7 +13,7 @@ códigos do autenticador (2FA), cifrados no seu PC com uma senha mestra.
   depois de 30 s (dá para mudar em Configurações).
 - Nada sai do PC: sem conta, sem nuvem, sem telemetria. Cada vez que o cofre é salvo, a versão anterior fica em
   `cofre.bak` (também cifrada).
-- O **Âmbar** já inclui a pasta do cofre no backup ("Configurações dos apps da Central"), cifrada.
+- O **Backup** já inclui a pasta do cofre no backup ("Configurações dos apps da Central"), cifrada.
 
 ## Abas
 
@@ -21,12 +21,12 @@ códigos do autenticador (2FA), cifrados no seu PC com uma senha mestra.
 |---|---|
 | **Cofre** | Busca, lista e detalhes. Copiar usuário, senha e código; ver a senha; editar e excluir. O código do autenticador aparece ao vivo, com os segundos que faltam |
 | **Gerador** | Senhas aleatórias (8 a 64 caracteres) ou frases de senha fáceis de digitar, com a força de cada uma |
-| **Segurança** | Senhas fracas, repetidas e logins sem autenticador. **Guardar a chave da Fogueira** no cofre, importar CSV (Chrome, Edge, Brave, Firefox, Bitwarden), exportar CSV e trocar a senha mestra |
+| **Segurança** | Senhas fracas, repetidas e logins sem autenticador. **Guardar a chave do Salas** no cofre, importar CSV (Chrome, Edge, Brave, Firefox, Bitwarden), exportar CSV e trocar a senha mestra |
 | **Configurações** | Em quanto tempo o cofre tranca e a senha copiada some |
 
 ## Autenticador (2FA)
 
-Na entrada, cole o segredo que o site mostra junto do QR code (ou o link `otpauth://`). O Segredo gera os
+Na entrada, cole o segredo que o site mostra junto do QR code (ou o link `otpauth://`). O Senhas gera os
 códigos de 6 dígitos no padrão TOTP (RFC 6238), como o Google Authenticator.
 
 ## Instalar

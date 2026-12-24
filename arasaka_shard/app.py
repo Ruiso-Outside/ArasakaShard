@@ -1,5 +1,5 @@
 """
-Segredo: interface (PySide6 / Qt 6).
+Senhas: interface (PySide6 / Qt 6).
 """
 from __future__ import annotations
 
@@ -19,10 +19,10 @@ from .core import APP_NAME, KINDS, VERSION, Entry, Vault
 from .kit import Header, Page, Panel, SidebarBrand, button, label, load_fonts, logo_pixmap, qss, stylesheet, toast_style
 
 EXTRA_QSS = qss("""
-QListWidget#entries::item { padding: 10px 10px; border-bottom: 1px solid #163a46; }
+QListWidget#entries::item { padding: 10px 10px; border-bottom: 1px solid #121223; }
 QListWidget#entries::item:selected { background: @accent-soft; }
 QLineEdit#big { font-size: 20px; padding: 10px; }
-QLabel#code { font-size: 30px; color: #fbf1df; }
+QLabel#code { font-size: 30px; color: #f1f1f6; }
 """)
 
 
@@ -49,7 +49,7 @@ class LockScreen(QWidget):
         self.win = win
         outer = QVBoxLayout(self)
         outer.addStretch()
-        box = Panel(radius=18)
+        box = Panel(radius=8)
         box.setFixedWidth(520)
         lay = QVBoxLayout(box)
         lay.setContentsMargins(36, 30, 36, 30)
@@ -218,7 +218,7 @@ class VaultPage(Page):
         self.list.setMinimumHeight(460)
         self.list.currentItemChanged.connect(lambda *_: self.show_entry())
         body.addWidget(self.list)
-        self.detail = Panel(radius=14)
+        self.detail = Panel(radius=8)
         self.dl = QVBoxLayout(self.detail)
         self.dl.setContentsMargins(20, 16, 20, 16)
         self.dl.setSpacing(10)
@@ -354,7 +354,7 @@ class GeneratorPage(Page):
         self.lay.addWidget(self.out)
         self.meter = label("", "muted")
         self.lay.addWidget(self.meter)
-        c = Panel(radius=14)
+        c = Panel(radius=8)
         cl = QVBoxLayout(c)
         cl.setContentsMargins(18, 14, 18, 14)
         self.phrase = QCheckBox("Frase de senha (palavras separadas por hífen)")
@@ -403,12 +403,12 @@ class SecurityPage(Page):
         super().__init__(win, "Segurança", "Senhas fracas ou repetidas, importar e exportar")
         self.box = QVBoxLayout()
         self.lay.addLayout(self.box)
-        tools = Panel(radius=14)
+        tools = Panel(radius=8)
         tl = QVBoxLayout(tools)
         tl.setContentsMargins(18, 14, 18, 14)
         tl.addWidget(label("Ferramentas", bold=True))
         r = QHBoxLayout()
-        r.addWidget(button("Guardar a chave da Fogueira", None, self.holo))
+        r.addWidget(button("Guardar a chave do Salas", None, self.holo))
         r.addWidget(button("Importar CSV...", None, self.imp))
         r.addWidget(button("Exportar CSV...", None, self.exp))
         r.addStretch()
@@ -430,7 +430,7 @@ class SecurityPage(Page):
         weak = [e for e in v.entries if e.password and e.kind == "login" and core.strength(e.password)[0] <= 1]
         reused = v.reused()
         no2fa = [e for e in v.entries if e.kind == "login" and not e.totp]
-        c = Panel(radius=14)
+        c = Panel(radius=8)
         cl = QVBoxLayout(c)
         cl.setContentsMargins(18, 14, 18, 14)
         cl.addWidget(label(f"■  {len(v.entries)} entrada(s) no cofre", bold=True))
@@ -443,11 +443,11 @@ class SecurityPage(Page):
     def holo(self):
         e = core.holo_key_entry()
         if not e:
-            return self.win.alert("Chave da Fogueira", "Não achei a chave da Fogueira neste PC (" + str(core.config_root() / "arasaka-holo" / "identity.key") + ").")
+            return self.win.alert("Chave do Salas", "Não achei a chave do Salas neste PC (" + str(core.config_root() / "arasaka-holo" / "identity.key") + ").")
         if any(x.title == e.title for x in self.win.vault.entries):
-            return self.win.toast("A chave da Fogueira já está no cofre")
+            return self.win.toast("A chave do Salas já está no cofre")
         self.win.vault.add(e)
-        self.win.toast("Chave da Fogueira guardada no cofre")
+        self.win.toast("Chave do Salas guardada no cofre")
         self.refresh()
 
     def imp(self):
@@ -509,7 +509,7 @@ class SettingsPage(Page):
         f.addRow("Trancar sozinho depois de parado por", self.lock)
         f.addRow("Limpar a senha copiada depois de", self.clip)
         self.lay.addLayout(f)
-        self.lay.addWidget(label(f"Cofre: {core.VAULT}  (o Âmbar já faz backup desta pasta, cifrada)", "dim", wrap=True))
+        self.lay.addWidget(label(f"Cofre: {core.VAULT}  (o Backup já faz backup desta pasta, cifrada)", "dim", wrap=True))
         self.lay.addStretch()
         self.lock.valueChanged.connect(lambda v: self._set("lock_minutes", v))
         self.clip.valueChanged.connect(lambda v: self._set("clipboard_seconds", v))

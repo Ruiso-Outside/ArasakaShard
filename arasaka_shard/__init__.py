@@ -1,1 +1,1 @@
-"""Segredo: cofre de senhas, chaves e códigos do autenticador, cifrado no seu PC."""
+"""Senhas: cofre de senhas, chaves e códigos do autenticador, cifrado no seu PC."""
