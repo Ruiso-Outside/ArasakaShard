@@ -1,5 +1,5 @@
 """
-ARASAKA SHARD // interface (PySide6 / Qt 6).
+Segredo: interface (PySide6 / Qt 6).
 """
 from __future__ import annotations
 
@@ -16,16 +16,14 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox,
 
 from . import core, fx
 from .core import APP_NAME, KINDS, VERSION, Entry, Vault
-from .kit import CutFrame, HudHeader, Page, SidebarBrand, button, label, load_fonts, logo_pixmap, spaced, stylesheet
+from .kit import Header, Page, Panel, SidebarBrand, button, label, load_fonts, logo_pixmap, qss, stylesheet, toast_style
 
-EXTRA_QSS = """
-QPlainTextEdit { background: #050506; border: 1px solid #2a2a31; color: #ececf0; padding: 6px; }
-QSpinBox { background: #050506; border: 1px solid #2a2a31; padding: 6px 8px; }
-QListWidget#entries::item { padding: 10px 10px; border-bottom: 1px solid #16161a; }
-QListWidget#entries::item:selected { background: rgba(227,18,31,0.18); border-left: 3px solid #e3121f; }
-QLineEdit#big { font-size: 20px; padding: 10px; letter-spacing: 2px; }
-QLabel#code { font-size: 30px; letter-spacing: 6px; color: #ececf0; }
-"""
+EXTRA_QSS = qss("""
+QListWidget#entries::item { padding: 10px 10px; border-bottom: 1px solid #163a46; }
+QListWidget#entries::item:selected { background: @accent-soft; }
+QLineEdit#big { font-size: 20px; padding: 10px; }
+QLabel#code { font-size: 30px; color: #fbf1df; }
+""")
 
 
 class Worker(QObject):
@@ -51,7 +49,7 @@ class LockScreen(QWidget):
         self.win = win
         outer = QVBoxLayout(self)
         outer.addStretch()
-        box = CutFrame(cut=18)
+        box = Panel(radius=18)
         box.setFixedWidth(520)
         lay = QVBoxLayout(box)
         lay.setContentsMargins(36, 30, 36, 30)
@@ -60,7 +58,7 @@ class LockScreen(QWidget):
         logo.setPixmap(logo_pixmap(72))
         logo.setAlignment(Qt.AlignCenter)
         lay.addWidget(logo)
-        self.title = label("", px=4, size=18, bold=True)
+        self.title = label("", size=24, bold=True)
         self.title.setAlignment(Qt.AlignCenter)
         lay.addWidget(self.title)
         self.sub = label("", "muted", wrap=True)
@@ -82,7 +80,7 @@ class LockScreen(QWidget):
         lay.addWidget(self.meter)
         self.btn = button("", "primary", self.go)
         lay.addWidget(self.btn)
-        self.err = label("", "red", wrap=True)
+        self.err = label("", "error", wrap=True)
         lay.addWidget(self.err)
         h = QHBoxLayout()
         h.addStretch()
@@ -95,13 +93,13 @@ class LockScreen(QWidget):
 
     def refresh(self):
         new = not self.win.vault.exists
-        self.title.setText("CRIAR COFRE" if new else "COFRE TRANCADO")
+        self.title.setText("Criar cofre" if new else "Cofre trancado")
         self.sub.setText("Crie uma senha mestra longa (uma frase funciona bem). Ela não pode ser recuperada: sem ela, ninguém abre o cofre, nem você."
                          if new else "Digite a senha mestra para abrir.")
         self.pw.setPlaceholderText("nova senha mestra" if new else "senha mestra")
         self.pw2.setVisible(new)
         self.meter.setVisible(new)
-        self.btn.setText("CRIAR" if new else "ABRIR")
+        self.btn.setText("Criar" if new else "Abrir")
         self.err.setText("")
         self.pw.clear()
         self.pw2.clear()
@@ -119,11 +117,11 @@ class LockScreen(QWidget):
             if pw != self.pw2.text():
                 return self.err.setText("As senhas não conferem.")
             self.btn.setEnabled(False)
-            self.btn.setText("CRIANDO...")
+            self.btn.setText("Criando...")
             self.worker.run(self.win.vault.create, pw)
         else:
             self.btn.setEnabled(False)
-            self.btn.setText("ABRINDO...")
+            self.btn.setText("Abrindo...")
             self.worker.run(self.win.vault.unlock, pw)
 
     def _done(self, r):
@@ -149,7 +147,7 @@ class EntryDialog(QDialog):
         self.setMinimumWidth(560)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(24, 16, 24, 18)
-        lay.addWidget(HudHeader("EDITAR" if e else "NOVA ENTRADA", "Tudo é cifrado antes de ir para o disco"))
+        lay.addWidget(Header("Editar" if e else "Nova entrada", "Tudo é cifrado antes de ir para o disco"))
         f = QFormLayout()
         self.kind = QComboBox()
         for k, t in KINDS.items():
@@ -160,8 +158,8 @@ class EntryDialog(QDialog):
         self.pw.setEchoMode(QLineEdit.Password)
         prow = QHBoxLayout()
         prow.addWidget(self.pw, 1)
-        prow.addWidget(button("VER", None, lambda: self.pw.setEchoMode(QLineEdit.Normal if self.pw.echoMode() else QLineEdit.Password)))
-        prow.addWidget(button("GERAR", None, lambda: (self.pw.setText(core.generate(20)), self.pw.setEchoMode(QLineEdit.Normal))))
+        prow.addWidget(button("Ver", None, lambda: self.pw.setEchoMode(QLineEdit.Normal if self.pw.echoMode() else QLineEdit.Password)))
+        prow.addWidget(button("Gerar", None, lambda: (self.pw.setText(core.generate(20)), self.pw.setEchoMode(QLineEdit.Normal))))
         self.url = QLineEdit(e.url if e else "")
         self.totp = QLineEdit(e.totp if e else "")
         self.totp.setPlaceholderText("segredo do 2FA ou link otpauth:// (opcional)")
@@ -181,8 +179,8 @@ class EntryDialog(QDialog):
             self.kind.setCurrentIndex(max(0, list(KINDS).index(e.kind) if e.kind in KINDS else 0))
         row = QHBoxLayout()
         row.addStretch()
-        row.addWidget(button("CANCELAR", None, self.reject))
-        row.addWidget(button("SALVAR", "primary", self._ok))
+        row.addWidget(button("Cancelar", None, self.reject))
+        row.addWidget(button("Salvar", "primary", self._ok))
         lay.addLayout(row)
 
     def _ok(self):
@@ -205,13 +203,13 @@ class EntryDialog(QDialog):
 # ================================================================ paginas
 class VaultPage(Page):
     def __init__(self, win):
-        super().__init__(win, "COFRE", "Senhas, notas, chaves e códigos do autenticador", "SHARD://VAULT")
+        super().__init__(win, "Cofre", "Senhas, notas, chaves e códigos do autenticador")
         top = QHBoxLayout()
         self.q = QLineEdit()
         self.q.setPlaceholderText("Buscar (nome, usuário, site, etiqueta)")
         self.q.textChanged.connect(self.fill)
         top.addWidget(self.q, 1)
-        top.addWidget(button("NOVA ENTRADA", "primary", self.new))
+        top.addWidget(button("Nova entrada", "primary", self.new))
         self.lay.addLayout(top)
         body = QHBoxLayout()
         self.list = QListWidget()
@@ -220,7 +218,7 @@ class VaultPage(Page):
         self.list.setMinimumHeight(460)
         self.list.currentItemChanged.connect(lambda *_: self.show_entry())
         body.addWidget(self.list)
-        self.detail = CutFrame(cut=14)
+        self.detail = Panel(radius=14)
         self.dl = QVBoxLayout(self.detail)
         self.dl.setContentsMargins(20, 16, 20, 16)
         self.dl.setSpacing(10)
@@ -265,41 +263,41 @@ class VaultPage(Page):
         self.code_lbl = None
         e = self.current()
         if not e:
-            self.dl.addWidget(label("O cofre está vazio. Clique em NOVA ENTRADA ou importe senhas em 03 SEGURANCA.", "muted", wrap=True))
+            self.dl.addWidget(label("O cofre está vazio. Clique em Nova entrada ou importe senhas em Segurança.", "muted", wrap=True))
             self.dl.addStretch()
             return
-        self.dl.addWidget(label(e.title.upper(), px=3, size=18, bold=True))
-        self.dl.addWidget(label(KINDS.get(e.kind, e.kind) + (f"  ·  {', '.join(e.tags)}" if e.tags else ""), "muted", 2, 11, True))
+        self.dl.addWidget(label(e.title, size=24, bold=True))
+        self.dl.addWidget(label(KINDS.get(e.kind, e.kind) + (f"  ·  {', '.join(e.tags)}" if e.tags else ""), "muted", 14, True))
 
         def field(name, value, secret=False):
             if not value:
                 return
             row = QHBoxLayout()
-            row.addWidget(label(name.upper(), "muted", 2, 11, True), 0)
+            row.addWidget(label(name, "muted", 14, True), 0)
             v = QLineEdit(value)
             v.setReadOnly(True)
             if secret:
                 v.setEchoMode(QLineEdit.Password)
                 row.addWidget(v, 1)
-                row.addWidget(button("VER", None, lambda: v.setEchoMode(QLineEdit.Normal if v.echoMode() else QLineEdit.Password)))
+                row.addWidget(button("Ver", None, lambda: v.setEchoMode(QLineEdit.Normal if v.echoMode() else QLineEdit.Password)))
             else:
                 row.addWidget(v, 1)
-            row.addWidget(button("COPIAR", None, lambda: self.win.copy(value, name)))
+            row.addWidget(button("Copiar", None, lambda: self.win.copy(value, name)))
             self.dl.addLayout(row)
 
         field("Usuário", e.user)
         field("Senha", e.password, secret=True)
         if e.password and e.kind == "login":
-            self.dl.addWidget(label("força: " + core.strength(e.password)[1], "muted", 1, 11))
+            self.dl.addWidget(label("força: " + core.strength(e.password)[1], "muted", 14))
         field("Site", e.url)
         if e.totp:
             row = QHBoxLayout()
-            row.addWidget(label("AUTENTICADOR", "muted", 2, 11, True))
+            row.addWidget(label("Autenticador", "muted", 14, True))
             self.code_lbl = label("", "code")
             self.code_lbl.setObjectName("code")
             self.code_lbl.setProperty("secret", e.totp)
             row.addWidget(self.code_lbl, 1)
-            row.addWidget(button("COPIAR", None, lambda: self.win.copy(core.totp(e.totp)[0], "Código")))
+            row.addWidget(button("Copiar", None, lambda: self.win.copy(core.totp(e.totp)[0], "Código")))
             self.dl.addLayout(row)
             self._tick()
         if e.notes:
@@ -308,12 +306,12 @@ class VaultPage(Page):
             n.setMaximumHeight(140)
             self.dl.addWidget(n)
         if e.history:
-            self.dl.addWidget(label(f"{len(e.history)} senha(s) antiga(s) guardada(s) · alterada em {time.strftime('%d/%m/%Y', time.localtime(e.updated))}", "dim", 1, 11))
+            self.dl.addWidget(label(f"{len(e.history)} senha(s) antiga(s) guardada(s) · alterada em {time.strftime('%d/%m/%Y', time.localtime(e.updated))}", "dim", 14))
         self.dl.addStretch()
         row = QHBoxLayout()
         row.addStretch()
-        row.addWidget(button("EDITAR", None, self.edit))
-        row.addWidget(button("EXCLUIR", "danger", self.delete))
+        row.addWidget(button("Editar", None, self.edit))
+        row.addWidget(button("Excluir", "danger", self.delete))
         self.dl.addLayout(row)
 
     def _tick(self):
@@ -349,27 +347,27 @@ class VaultPage(Page):
 
 class GeneratorPage(Page):
     def __init__(self, win):
-        super().__init__(win, "GERADOR", "Senhas aleatórias e frases de senha fáceis de digitar", "SHARD://FORGE")
+        super().__init__(win, "Gerador", "Senhas aleatórias e frases de senha fáceis de digitar")
         self.out = QLineEdit()
         self.out.setObjectName("big")
         self.out.setReadOnly(True)
         self.lay.addWidget(self.out)
         self.meter = label("", "muted")
         self.lay.addWidget(self.meter)
-        c = CutFrame(cut=12)
+        c = Panel(radius=14)
         cl = QVBoxLayout(c)
         cl.setContentsMargins(18, 14, 18, 14)
         self.phrase = QCheckBox("Frase de senha (palavras separadas por hífen)")
         self.phrase.toggled.connect(self.gen)
         cl.addWidget(self.phrase)
         r = QHBoxLayout()
-        r.addWidget(label("TAMANHO", "muted", 2, 11, True))
+        r.addWidget(label("Tamanho", "muted", 14, True))
         self.size = QSlider(Qt.Horizontal)
         self.size.setRange(8, 64)
         self.size.setValue(20)
         self.size.valueChanged.connect(self.gen)
         r.addWidget(self.size, 1)
-        self.size_lbl = label("", px=1)
+        self.size_lbl = label("")
         r.addWidget(self.size_lbl)
         cl.addLayout(r)
         self.upper = QCheckBox("Maiúsculas")
@@ -381,8 +379,8 @@ class GeneratorPage(Page):
             cl.addWidget(cb)
         self.lay.addWidget(c)
         row = QHBoxLayout()
-        row.addWidget(button("GERAR OUTRA", "primary", self.gen))
-        row.addWidget(button("COPIAR", None, lambda: self.win.copy(self.out.text(), "Senha")))
+        row.addWidget(button("Gerar outra", "primary", self.gen))
+        row.addWidget(button("Copiar", None, lambda: self.win.copy(self.out.text(), "Senha")))
         row.addStretch()
         self.lay.addLayout(row)
         self.lay.addStretch()
@@ -402,22 +400,22 @@ class GeneratorPage(Page):
 
 class SecurityPage(Page):
     def __init__(self, win):
-        super().__init__(win, "SEGURANCA", "Senhas fracas ou repetidas, importar e exportar", "SHARD://AUDIT")
+        super().__init__(win, "Segurança", "Senhas fracas ou repetidas, importar e exportar")
         self.box = QVBoxLayout()
         self.lay.addLayout(self.box)
-        tools = CutFrame(cut=12)
+        tools = Panel(radius=14)
         tl = QVBoxLayout(tools)
         tl.setContentsMargins(18, 14, 18, 14)
-        tl.addWidget(label("FERRAMENTAS", px=2, bold=True))
+        tl.addWidget(label("Ferramentas", bold=True))
         r = QHBoxLayout()
-        r.addWidget(button("GUARDAR A CHAVE DO HOLO", None, self.holo))
-        r.addWidget(button("IMPORTAR CSV...", None, self.imp))
-        r.addWidget(button("EXPORTAR CSV...", None, self.exp))
+        r.addWidget(button("Guardar a chave da Fogueira", None, self.holo))
+        r.addWidget(button("Importar CSV...", None, self.imp))
+        r.addWidget(button("Exportar CSV...", None, self.exp))
         r.addStretch()
         tl.addLayout(r)
         tl.addWidget(label("CSV do Chrome, Edge, Brave, Firefox ou Bitwarden. O CSV exportado NÃO é cifrado: apague depois de usar.", "muted", wrap=True))
         r2 = QHBoxLayout()
-        r2.addWidget(button("TROCAR A SENHA MESTRA", None, self.change))
+        r2.addWidget(button("Trocar a senha mestra", None, self.change))
         r2.addStretch()
         tl.addLayout(r2)
         self.lay.addWidget(tools)
@@ -432,24 +430,24 @@ class SecurityPage(Page):
         weak = [e for e in v.entries if e.password and e.kind == "login" and core.strength(e.password)[0] <= 1]
         reused = v.reused()
         no2fa = [e for e in v.entries if e.kind == "login" and not e.totp]
-        c = CutFrame(cut=12)
+        c = Panel(radius=14)
         cl = QVBoxLayout(c)
         cl.setContentsMargins(18, 14, 18, 14)
-        cl.addWidget(label(f"■  {len(v.entries)} ENTRADA(S) NO COFRE", px=2, bold=True))
-        cl.addWidget(label(f"Fracas: {len(weak)}" + (f"  ({', '.join(e.title for e in weak[:6])})" if weak else ""), "red" if weak else "muted", wrap=True))
+        cl.addWidget(label(f"■  {len(v.entries)} entrada(s) no cofre", bold=True))
+        cl.addWidget(label(f"Fracas: {len(weak)}" + (f"  ({', '.join(e.title for e in weak[:6])})" if weak else ""), "error" if weak else "muted", wrap=True))
         rep = [e.title for es in reused.values() for e in es]
-        cl.addWidget(label(f"Repetidas: {len(rep)}" + (f"  ({', '.join(rep[:6])})" if rep else ""), "red" if rep else "muted", wrap=True))
+        cl.addWidget(label(f"Repetidas: {len(rep)}" + (f"  ({', '.join(rep[:6])})" if rep else ""), "error" if rep else "muted", wrap=True))
         cl.addWidget(label(f"Logins sem autenticador (2FA): {len(no2fa)}", "muted", wrap=True))
         self.box.addWidget(c)
 
     def holo(self):
         e = core.holo_key_entry()
         if not e:
-            return self.win.alert("Chave do Holo", "Não achei a chave do Holo neste PC (" + str(core.config_root() / "arasaka-holo" / "identity.key") + ").")
+            return self.win.alert("Chave da Fogueira", "Não achei a chave da Fogueira neste PC (" + str(core.config_root() / "arasaka-holo" / "identity.key") + ").")
         if any(x.title == e.title for x in self.win.vault.entries):
-            return self.win.toast("A chave do Holo já está no cofre")
+            return self.win.toast("A chave da Fogueira já está no cofre")
         self.win.vault.add(e)
-        self.win.toast("Chave do Holo guardada no cofre")
+        self.win.toast("Chave da Fogueira guardada no cofre")
         self.refresh()
 
     def imp(self):
@@ -485,7 +483,7 @@ class SecurityPage(Page):
         lay.addRow("Senha atual", old)
         lay.addRow("Nova senha", new)
         lay.addRow("Repita a nova", new2)
-        b = button("TROCAR", "primary", d.accept)
+        b = button("Trocar", "primary", d.accept)
         lay.addRow(b)
         if d.exec() != QDialog.Accepted:
             return
@@ -500,7 +498,7 @@ class SecurityPage(Page):
 
 class SettingsPage(Page):
     def __init__(self, win):
-        super().__init__(win, "CONFIGURACOES", "Quando o cofre tranca e a área de transferência é limpa", "SHARD://CFG")
+        super().__init__(win, "Configurações", "Quando o cofre tranca e a área de transferência é limpa")
         f = QFormLayout()
         self.lock = QSpinBox()
         self.lock.setRange(1, 120)
@@ -511,7 +509,7 @@ class SettingsPage(Page):
         f.addRow("Trancar sozinho depois de parado por", self.lock)
         f.addRow("Limpar a senha copiada depois de", self.clip)
         self.lay.addLayout(f)
-        self.lay.addWidget(label(f"Cofre: {core.VAULT}  (o Arasaka Relic já faz backup desta pasta, cifrada)", "dim", wrap=True))
+        self.lay.addWidget(label(f"Cofre: {core.VAULT}  (o Âmbar já faz backup desta pasta, cifrada)", "dim", wrap=True))
         self.lay.addStretch()
         self.lock.valueChanged.connect(lambda v: self._set("lock_minutes", v))
         self.clip.valueChanged.connect(lambda v: self._set("clipboard_seconds", v))
@@ -549,26 +547,25 @@ class MainWindow(QMainWindow):
         sl = QVBoxLayout(side)
         sl.setContentsMargins(0, 0, 0, 14)
         sl.setSpacing(2)
-        sl.addWidget(SidebarBrand("SHARD"))
+        sl.addWidget(SidebarBrand())
         sl.addSpacing(10)
         self.nav = QButtonGroup(self)
         self.stack = QStackedWidget()
         self.pages = {"vault": VaultPage(self), "gen": GeneratorPage(self), "sec": SecurityPage(self), "cfg": SettingsPage(self)}
-        for i, (key, text) in enumerate([("vault", "COFRE"), ("gen", "GERADOR"), ("sec", "SEGURANCA"), ("cfg", "CONFIGURACOES")]):
-            b = QPushButton(f"{i + 1:02d}   {text}")
+        for i, (key, text) in enumerate([("vault", "Cofre"), ("gen", "Gerador"), ("sec", "Segurança"), ("cfg", "Configurações")]):
+            b = QPushButton(text)
             b.setObjectName("nav")
             b.setCheckable(True)
             b.setCursor(Qt.PointingHandCursor)
-            spaced(b, 2.5)
             b.clicked.connect(lambda _=False, k=key: self.go(k))
             self.nav.addButton(b, i)
             sl.addWidget(b)
             self.stack.addWidget(self.pages[key])
         sl.addStretch()
-        lockb = button("TRANCAR AGORA", None, self.lock)
+        lockb = button("Trancar agora", None, self.lock)
         lockb.setContentsMargins(20, 0, 20, 0)
         sl.addWidget(lockb)
-        ver = label(f"SHARD v{VERSION}", "dim", 2, 11)
+        ver = label(f"Versão {VERSION}", "dim", 14)
         ver.setContentsMargins(20, 6, 0, 0)
         sl.addWidget(ver)
         h.addWidget(side)
@@ -576,7 +573,7 @@ class MainWindow(QMainWindow):
         self.outer.addWidget(root)
         self.setCentralWidget(self.outer)
         self.toast_lbl = QLabel(self)
-        self.toast_lbl.setStyleSheet("background:#000; border:1px solid #e3121f; padding:10px 18px; color:#ececf0;")
+        self.toast_lbl.setStyleSheet(toast_style())
         self.toast_lbl.hide()
         self.last_activity = time.time()
         self.idle = QTimer(self)
@@ -623,7 +620,6 @@ class MainWindow(QMainWindow):
 
     def toast(self, text: str):
         self.toast_lbl.setText(text)
-        spaced(self.toast_lbl, 1)
         self.toast_lbl.adjustSize()
         self.toast_lbl.move(self.width() - self.toast_lbl.width() - 24, 20)
         self.toast_lbl.raise_()
@@ -634,9 +630,9 @@ class MainWindow(QMainWindow):
         mb = QMessageBox(self)
         mb.setWindowTitle(title)
         mb.setText(text)
-        yes = mb.addButton("CONFIRMAR", QMessageBox.AcceptRole)
+        yes = mb.addButton("Confirmar", QMessageBox.AcceptRole)
         yes.setProperty("kind", "danger")
-        mb.addButton("CANCELAR", QMessageBox.RejectRole)
+        mb.addButton("Cancelar", QMessageBox.RejectRole)
         mb.exec()
         return mb.clickedButton() is yes
 

@@ -1,4 +1,4 @@
-"""ARASAKA SHARD // ponto de entrada:  arasaka-shard"""
+"""Segredo: ponto de entrada:  arasaka-shard"""
 import sys
 
 from .app import main

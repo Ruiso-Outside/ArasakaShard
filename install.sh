@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================
-#   ARASAKA SHARD // instalador (Zorin OS / Ubuntu / Debian)
+#   Segredo: instalador (Zorin OS / Ubuntu / Debian)
 #   Cofre de senhas, chaves e codigos do autenticador
 #
 #   Uso:  ./install.sh [-y]        (NAO rode com sudo)
@@ -22,7 +22,7 @@ for a in "$@"; do
   esac
 done
 
-R=$'\e[38;2;227;18;31m'; RH=$'\e[38;2;255;59;71m'; W=$'\e[38;2;236;236;240m'; G=$'\e[38;2;120;120;130m'; B=$'\e[1m'; N=$'\e[0m'
+R=$'\e[38;2;201;182;255m'; RH=$'\e[38;2;255;143;122m'; W=$'\e[38;2;251;241;223m'; G=$'\e[38;2;150;177;177m'; B=$'\e[1m'; N=$'\e[0m'
 STEP=0
 step() { STEP=$((STEP + 1)); printf '\n%s%s[%02d]%s %s%s%s\n' "$R" "$B" "$STEP" "$N" "$W$B" "$*" "$N"; }
 ok()   { printf '     %s■%s %s\n' "$R" "$N" "$*"; }
@@ -30,7 +30,7 @@ info() { printf '     %s›%s %s\n' "$R" "$N" "$*"; }
 warn() { printf '     %s!! %s%s\n' "$RH" "$*" "$N"; }
 die()  { printf '\n%s!! %s%s\n' "$RH" "$*" "$N"; exit 1; }
 
-printf '\n%s%s   A R A S A K A   S H A R D%s\n' "$R" "$B" "$N"
+printf '\n%s%s   Segredo%s\n' "$R" "$B" "$N"
 printf '   %sCofre de senhas%s\n' "$G" "$N"
 
 [ "$EUID" -eq 0 ] && die "Rode como seu usuario normal (sem sudo): ./install.sh"
@@ -69,7 +69,7 @@ cp -r "$DIR/arasaka_shard" "$DATA/app/"
 find "$DATA/app" -name '__pycache__' -prune -exec rm -rf {} +
 cat > "$BIN/$APP_ID" <<EOS
 #!/bin/sh
-# ARASAKA SHARD launcher
+# Segredo launcher
 export PYTHONPATH="$DATA/app\${PYTHONPATH:+:\$PYTHONPATH}"
 exec "$DATA/venv/bin/python" -m arasaka_shard "\$@"
 EOS
@@ -88,7 +88,7 @@ done
 cat > "$APPS/$APP_ID.desktop" <<EOS
 [Desktop Entry]
 Type=Application
-Name=Arasaka Shard
+Name=Segredo
 GenericName=Cofre de senhas
 Comment=Senhas, chaves e codigos do autenticador cifrados no seu PC
 Exec="$BIN/$APP_ID"
@@ -100,8 +100,8 @@ StartupWMClass=$APP_ID
 EOS
 update-desktop-database -q "$APPS" 2>/dev/null
 gtk-update-icon-cache -q -t "${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor" 2>/dev/null
-ok "atalho no menu: Arasaka Shard"
+ok "atalho no menu: Segredo"
 
 
-printf '\n%s%s ■ INSTALACAO CONCLUIDA%s\n' "$R" "$B" "$N"
-printf '   %sAbra "Arasaka Shard" no menu (ou rode: arasaka-shard).%s\n\n' "$W" "$N"
+printf '\n%s%s ■ Pronto%s\n' "$R" "$B" "$N"
+printf '   %sAbra "Segredo" no menu (ou rode: arasaka-shard).%s\n\n' "$W" "$N"

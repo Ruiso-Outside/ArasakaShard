@@ -1,5 +1,5 @@
 """
-ARASAKA SHARD // nucleo: cofre de senhas e segredos cifrado com uma senha mestra.
+Segredo: nucleo: cofre de senhas e segredos cifrado com uma senha mestra.
 
 O cofre e um arquivo so (~/.config/arasaka-shard/cofre.shard): a senha mestra vira uma chave com Argon2id
 (lento de proposito, contra adivinhacao) e o conteudo e cifrado com XSalsa20-Poly1305 (libsodium/PyNaCl).
@@ -28,14 +28,14 @@ from nacl.exceptions import CryptoError
 from nacl.secret import SecretBox
 
 APP_ID = "arasaka-shard"
-APP_NAME = "ARASAKA SHARD"
+APP_NAME = "Segredo"
 VERSION = "1.1.0"
 
 HOME = Path.home()
 
 
 def config_root() -> Path:
-    """Pasta das configuracoes: %APPDATA% no Windows, ~/.config (XDG) no Linux (a mesma regra do Holo)."""
+    """Pasta das configuracoes: %APPDATA% no Windows, ~/.config (XDG) no Linux (a mesma regra da Fogueira)."""
     if sys.platform == "win32":
         return Path(os.environ.get("APPDATA", HOME))
     return Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config"))
@@ -44,7 +44,7 @@ def config_root() -> Path:
 CONFIG_DIR = config_root() / APP_ID
 VAULT = CONFIG_DIR / "cofre.shard"
 ASSETS = Path(__file__).resolve().parent / "assets"
-KINDS = {"login": "LOGIN", "nota": "NOTA", "chave": "CHAVE / TOKEN", "cartao": "CARTAO"}
+KINDS = {"login": "Login", "nota": "Nota", "chave": "Chave ou token", "cartao": "Cartão"}
 
 
 class WrongPassword(Exception):
@@ -270,7 +270,7 @@ def export_csv(entries: list[Entry]) -> str:
 
 
 def holo_key_entry() -> Entry | None:
-    """A chave do Holo vira uma entrada do cofre (o nick continua seu mesmo perdendo o arquivo)."""
+    """A chave da Fogueira vira uma entrada do cofre (o nick continua seu mesmo perdendo o arquivo)."""
     p = Path(os.environ["ARASAKA_HOLO_HOME"]) if os.environ.get("ARASAKA_HOLO_HOME") else config_root() / "arasaka-holo"
     p = p / "identity.key"
     try:
@@ -278,6 +278,6 @@ def holo_key_entry() -> Entry | None:
     except Exception:
         return None
     backup = json.dumps({"holo": 1, "nick": d.get("nick"), "sk": d.get("sk")})
-    return Entry(title=f"Chave do Holo ({d.get('nick')})", kind="chave", user=d.get("nick", ""), password=backup,
+    return Entry(title=f"Chave da Fogueira ({d.get('nick')})", kind="chave", user=d.get("nick", ""), password=backup,
                  notes="Para recuperar o nick: salve o campo senha num arquivo .holo e importe no HOLO (CONFIG > IMPORTAR CHAVE).",
                  tags=["arasaka", "holo"])

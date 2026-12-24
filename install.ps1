@@ -1,5 +1,5 @@
 ﻿# ============================================================
-#   ARASAKA SHARD // instalador Windows
+#   Segredo: instalador Windows
 #   Uso:  clique duas vezes em install.bat
 #         (ou: powershell -ExecutionPolicy Bypass -File install.ps1)
 # ============================================================
@@ -9,13 +9,13 @@ $Dir  = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Data = Join-Path $env:LOCALAPPDATA $App
 $Bin  = Join-Path $Data 'bin'
 
-function Step($t) { Write-Host ""; Write-Host "[$script:n] $t" -ForegroundColor Red; $script:n++ }
+function Step($t) { Write-Host ""; Write-Host "[$script:n] $t" -ForegroundColor Cyan; $script:n++ }
 function Ok($t)   { Write-Host "     ■ $t" -ForegroundColor Gray }
 function Warn($t) { Write-Host "     !! $t" -ForegroundColor Yellow }
 $script:n = 1
 
 Write-Host ""
-Write-Host "   A R A S A K A   S H A R D" -ForegroundColor Red
+Write-Host "   Segredo" -ForegroundColor Cyan
 Write-Host "   Cofre de senhas" -ForegroundColor DarkGray
 
 if (-not (Test-Path (Join-Path $Dir 'arasaka_shard\app.py'))) { throw "Arquivos do app nao encontrados em $Dir" }
@@ -79,20 +79,23 @@ if (-not ($up -split ';' | Where-Object { $_ -eq $Bin })) {
 
 # atalhos
 $ws = New-Object -ComObject WScript.Shell
-$menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'Arasaka Shard.lnk'
-$desk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Arasaka Shard.lnk'
+$menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'Segredo.lnk'
+$desk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Segredo.lnk'
+foreach ($d in @('Programs', 'Desktop')) {   # o atalho de antes do nome novo
+    Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path ([Environment]::GetFolderPath($d)) 'Arasaka Shard.lnk')
+}
 foreach ($lnk in @($menu, $desk)) {
     $s = $ws.CreateShortcut($lnk)
     $s.TargetPath = $pyw
     $s.Arguments = "`"$launch`""
     $s.WorkingDirectory = $env:USERPROFILE
     if (Test-Path $ico) { $s.IconLocation = $ico }
-    $s.Description = 'Arasaka Shard - Cofre de senhas'
+    $s.Description = 'Segredo - Cofre de senhas'
     $s.Save()
 }
 Ok "atalhos no Menu Iniciar e na Area de Trabalho"
 
 Write-Host ""
-Write-Host " ■ INSTALACAO CONCLUIDA" -ForegroundColor Red
-Write-Host "   Abra 'Arasaka Shard' no Menu Iniciar."
+Write-Host " ■ Pronto" -ForegroundColor Cyan
+Write-Host "   Abra 'Segredo' no Menu Iniciar."
 Write-Host ""
