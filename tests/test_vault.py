@@ -54,6 +54,7 @@ assert "s3nh@" in C.export_csv(rows)
 pw = C.generate(24)
 assert len(pw) == 24 and any(c.isdigit() for c in pw) and any(c.isupper() for c in pw)
 assert len(C.passphrase(5).split("-")) == 5
+assert 4 * 7 < C.passphrase_bits(4) < 40 and C.level(C.passphrase_bits(4))[0] < 2, "4 palavras da lista nao sao uma senha forte"
 assert C.strength("123456")[0] == 0 and C.strength(C.generate(24))[0] == 4
 
 v4 = C.Vault(path)
