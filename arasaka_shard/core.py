@@ -14,6 +14,7 @@ import hmac
 import io
 import json
 import os
+import shutil
 import sys
 import secrets
 import string
@@ -135,10 +136,13 @@ class Vault:
         except OSError:
             pass
         tmp = self.path.with_suffix(".tmp")
-        tmp.write_text(out, encoding="utf-8")
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(out)
+            f.flush()
+            os.fsync(f.fileno())
         os.chmod(tmp, 0o600)
         if self.path.exists():                       # a versao anterior fica como .bak (tambem cifrada)
-            self.path.replace(self.path.with_suffix(".bak"))
+            shutil.copy2(self.path, self.path.with_suffix(".bak"))   # copia: em nenhum instante o cofre deixa de existir
         tmp.replace(self.path)
 
     def change_password(self, old: str, new: str):
