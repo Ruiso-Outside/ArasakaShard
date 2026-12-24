@@ -388,14 +388,16 @@ class GeneratorPage(Page):
 
     def gen(self, *_):
         if self.phrase.isChecked():
-            words = max(4, self.size.value() // 5)
+            words = 5 + (self.size.value() - 8) // 7      # 8 -> 5 palavras, 64 -> 13
             pw = core.passphrase(words)
             self.size_lbl.setText(f"{words} palavras")
+            force = core.level(core.passphrase_bits(words))   # a conta certa para palavras sorteadas de uma lista
         else:
             pw = core.generate(self.size.value(), self.symbols.isChecked(), self.digits.isChecked(), self.upper.isChecked())
             self.size_lbl.setText(f"{self.size.value()} caracteres")
+            force = core.strength(pw)
         self.out.setText(pw)
-        self.meter.setText("força: " + core.strength(pw)[1])
+        self.meter.setText("força: " + force[1])
 
 
 class SecurityPage(Page):

@@ -200,7 +200,13 @@ def generate(length: int = 20, symbols: bool = True, digits: bool = True, upper:
             return pw
 
 
-def passphrase(words: int = 5, sep: str = "-") -> str:
+def passphrase_bits(words: int) -> float:
+    """Entropia real da frase: quantas frases diferentes o sorteio pode dar (nao pelo tamanho do texto)."""
+    import math
+    return words * math.log2(len(WORDS)) + math.log2(words * 10)
+
+
+def passphrase(words: int = 7, sep: str = "-") -> str:
     ws = [secrets.choice(WORDS) for _ in range(max(3, words))]
     i = secrets.randbelow(len(ws))
     ws[i] = ws[i].capitalize() + str(secrets.randbelow(10))
@@ -217,6 +223,10 @@ def strength(pw: str) -> tuple[int, str]:
     bits = len(pw) * math.log2(max(pool, 2))
     if len(set(pw)) <= 2 or pw.lower() in ("123456", "senha", "password", "qwerty"):
         bits = min(bits, 10)
+    return level(bits)
+
+
+def level(bits: float) -> tuple[int, str]:
     score = 0 if bits < 28 else 1 if bits < 40 else 2 if bits < 60 else 3 if bits < 80 else 4
     return score, ["muito fraca", "fraca", "razoável", "forte", "muito forte"][score] + f" (cerca de {int(bits)} bits)"
 
